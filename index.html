@@ -128,6 +128,32 @@ section{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px 44px;pad
 .badge.any{background:var(--raise);color:var(--mute)}
 .steps strong{display:block;font-size:1.05rem;margin-bottom:2px}
 .steps li.done .tx,.steps li.done .badge{opacity:.5}
+/* quest chains */
+.chains{display:grid;gap:12px}
+.chain summary{list-style:none;display:grid;grid-template-columns:40px minmax(0,1fr) auto 14px;gap:12px;align-items:center;padding:12px 16px;cursor:pointer;border-radius:10px}
+.chain summary::-webkit-details-marker{display:none}
+.chain summary:hover{background:var(--raise)}
+.chain summary .ic{--s:40px;border-radius:4px;box-shadow:0 0 0 2px var(--qc,var(--edge))}
+.chain summary b{display:block;line-height:1.3}
+.chain summary small{display:block;color:var(--mute);font-size:.9rem;line-height:1.35}
+.chain summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-2px) rotate(45deg);justify-self:center}
+.chain[open] summary{border-bottom:1px solid var(--line);border-radius:10px 10px 0 0}
+.chain[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+.cnt{font-weight:700;color:var(--mute);white-space:nowrap}
+.chain.done .cnt{color:var(--good)}
+.cnote{padding:12px 16px 4px;color:var(--mute);font-size:.95rem;max-width:none}
+.qs{list-style:none;padding:0;margin:0;counter-reset:q}
+.qs .gh{padding:14px 16px 4px;border-bottom:1px solid var(--line)}
+.qs .gh .lab{color:var(--gold)}
+.qs .gh p{font-size:.92rem;color:var(--mute);margin-top:2px;max-width:none}
+.qs .q{display:grid;grid-template-columns:22px 26px minmax(0,1fr);gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);counter-increment:q}
+.qs .q:last-child{border-bottom:0}
+.qs .q .badge{width:24px;height:24px;font-size:.82rem}
+.qs .q .badge::before{content:counter(q)}
+.qs .q .tx{line-height:1.45}
+.qs .q .tx>a:first-child{font-weight:700}
+.qs .q.done .tx,.qs .q.done .badge{opacity:.5}
+.tag.g{background:var(--warn-bg);color:var(--warn);margin-left:6px}
 /* dungeons */
 .grp{display:flex;align-items:baseline;gap:12px;margin-top:8px}
 .grp::after{content:"";flex:1;height:1px;background:var(--line)}
@@ -220,7 +246,7 @@ footer{padding-block:24px 60px;border-top:1px solid var(--line)}
 </head>
 <body>
 <div class="top"><div class="in"><b>Bear Tank Gear Plan</b>
-  <nav aria-label="Sections"><a href="#route">First days</a><a href="#dungeons">Dungeons</a><a href="#tier">Tier 0.5</a><a href="#reals">Reals</a><a href="#maul">Maul</a><a href="#long">Long-term</a><a href="#all">All items</a><a href="#check">Notes</a></nav>
+  <nav aria-label="Sections"><a href="#route">First days</a><a href="#chains">Quest chains</a><a href="#dungeons">Dungeons</a><a href="#tier">Tier 0.5</a><a href="#reals">Reals</a><a href="#maul">Maul</a><a href="#long">Long-term</a><a href="#all">All items</a><a href="#check">Notes</a></nav>
   <div class="meter"><div class="track"><i data-fill></i></div><span class="num" data-count>0 / 16</span></div></div></div>
 
 <main class="in">
@@ -239,9 +265,12 @@ footer{padding-block:24px 60px;border-top:1px solid var(--line)}
 <section id="route"><div class="side"><h2>First days</h2><p>Mostly solo quests. Follow the numbers on the map.</p></div>
   <div class="main"><div class="route"><ul class="steps card" id="routeSteps"></ul><div class="maps" id="map"></div></div></div></section>
 
+<section id="chains"><div class="side"><h2>Quest chains</h2><p>Every quest from the first pickup to the reward, in order. Tick each one as you hand it in.</p><p>NPCs, coordinates and drop rates come from the NorgannonDB quest database. Forever's new quests were checked against Wowhead.</p></div>
+  <div class="main chains" id="chainList"></div></section>
+
 <section id="dungeons"><div class="side"><h2>Dungeons</h2><p>The first group mixes target pieces with Tier 0.5 turn-ins.</p><p>Runs shows the average, then how many give a 90% chance to see the drop. Both assume you win every roll.</p></div><div class="main" id="dun"></div></section>
 
-<section id="tier"><div class="side"><h2>Tier 0.5</h2><p>Your biggest upgrade. Keep all eight <a href="https://www.wowhead.com/forever/item=16714">Wildheart</a> pieces to hand in, and choose the tank version every time.</p></div>
+<section id="tier"><div class="side"><h2>Tier 0.5</h2><p>Your biggest upgrade. Keep all eight <a href="https://www.wowhead.com/forever/item=16714">Wildheart</a> pieces to hand in, and choose the tank version every time.</p><p><a href="#c-t05">Every Tier 0.5 quest, in order</a></p></div>
   <div class="main"><div class="facts"><div class="card"><span class="lab">Gold</span><b>220–227g</b><span class="mute">plus materials</span></div><div class="card"><span class="lab">Reputation</span><b>Argent Dawn Honored</b><span class="mute">to buy the Hallowed Brazier, 120–127g</span></div><div class="card"><span class="lab">Six-piece bonus</span><b>+40 attack power</b><span class="mute"><a href="https://www.wowhead.com/forever/item-set=1667/feralheart-raiment">Feralheart Raiment</a></span></div></div><div id="stages" class="main"></div></div></section>
 
 <section id="reals"><div class="side"><h2>Reals</h2><p>Most level 55+ dungeon bosses give 1 a day and end bosses give 3. Rotate dungeons instead of repeating one.</p><p>Spend them at Pix Xizzix, Booty Bay (28.4, 75.8).</p></div>
@@ -342,6 +371,7 @@ function qc(k){return Q[I[k][0]]?" q"+Q[I[k][0]]:""}
 function nm(k){return '<a class="il'+qc(k)+'" href="'+W+"item="+I[k][0]+'" target="_blank" rel="noopener">'+deco(k)+'</a>'}
 function it(k){return '<a class="il'+qc(k)+'" href="'+W+"item="+I[k][0]+'" target="_blank" rel="noopener">'+deco(k,true)+'</a>'}
 function q(id,t){return link("quest="+id,t)}
+function full(id,n){return ' <a href="#'+id+'">Every quest ('+n+')</a>'}
 function s(t){return link("search?q="+encodeURIComponent(t),t)}
 function box(k,label){return '<input type="checkbox" data-key="'+k+'" aria-label="'+label.replace(/"/g,"&quot;")+'">'}
 
@@ -365,15 +395,133 @@ function steps(el,a,num){$(el).innerHTML=a.map(function(x){var m=/^(\d)\. (.*)$/
 var RS=[
 ["s-ah","Auction house first","Buy "+link("item=16714","Wildheart Bracers")+" to hand in at Tier 0.5 stage 1 for "+it("wrist")+", not to wear. If gold allows, add "+it("warhelm")+", "+it("ward")+" and "+it("wool")+" as starters. Watch for "+it("dino")+", a 0.2–0.5% trash drop."],
 ["s-win","1. Winterspring","Collect 15 Winterspring Blood Samples from frostsabers and bears. You return here in stage 2."],
-["s-hyj","2. Mount Hyjal",q(90647,"The Staff of the Mountain")+" → "+q(92169,"Paying Back the Pact")+" → "+q(92833,"Ve'han's Fall")+" (elite) → "+q(93848,"Work Well Done")+". Choose "+it("horn")+". Twisted Tools is nearby at 68.9, 48.4 and offers a Reforged Spear."],
-["s-azs","3. Azshara","Reach Neutral with Timbermaw Hold, then start The Legashi Threat from Ekkal (42.0, 38.8). Continue through "+q(86814,"Blackmaw Counter-Offensive")+" to "+q(92065,"Blackmaw Reclamation")+". Line up the last step with a Blackmaw Hold group for "+it("ouro")+" and a shot at "+it("tusk")+"."],
-["s-epl","4. Eastern Plaguelands","Pamela Redpath's Darrowshire chain, ending in "+q(5942,"Hidden Treasures")+" for "+it("rop")+" and 200 Argent Dawn reputation."],
+["s-hyj","2. Mount Hyjal","Start with Velician in southern Mount Hyjal (36.7, 78.2). The chain runs through Moonglade and three errands before the summit, and ends with "+it("horn")+"."+full("c-horn",18)+" Twisted Tools is nearby at 68.9, 48.4 and offers a Reforged Spear."],
+["s-azs","3. Azshara","Reach Neutral with Timbermaw Hold, then start The Legashi Threat from Ekkal (42.0, 38.9). The last step, in Blackmaw Hold, gives "+it("ouro")+", and the dungeon has a shot at "+it("tusk")+"."+full("c-ouro",11)],
+["s-epl","4. Eastern Plaguelands","Start with Pamela Redpath in Darrowshire (31.1, 78.0). The chain crosses both Plaguelands and ends in "+it("rop")+" and 200 Argent Dawn reputation."+full("c-rop",11)],
 ["s-if","5. Ironforge","Turn in "+q(84147,"An Earnest Proposition")+" to "+link("npc=230319","Deliana")+": bracers, samples and 20g for "+it("wrist")+"."],
-["s-bs","6. Burning Steppes","Take General Drakkisath's Command, then "+q(5102,"General Drakkisath's Demise")+" from Marshal Maxwell (84, 68) before your first UBRS run."],
+["s-bs","6. Burning Steppes","Loot General Drakkisath's Command from the last boss of LBRS, then take "+q(5102,"General Drakkisath's Demise")+" from Marshal Maxwell (84.7, 69.0) before your first UBRS run."+full("c-drak",2)],
 ["s-ab","Any time: Arathi Basin","League of Arathor Friendly for "+it("talis")+" from "+link("npc=15127","Samuel Hawke")+"."],
-["s-hin","Any time: Hinterlands","Witherbark Cages → The Altar of Zul → Thadius Grimshade → Nekrum's Medallion → The Divination → Return to the Hinterlands → "+q(2994,"Saving Sharpbeak")+" for "+it("medal")+"."]
+["s-hin","Any time: Hinterlands","Start with Gryphon Master Talonaxe in Aerie Peak. The chain visits the Blasted Lands and Zul'Farrak and ends with "+it("medal")+"."+full("c-medal",7)]
 ];
 steps("routeSteps",RS,true);
+
+// quest chains: [questId, name, what to do, tag]; ["#", heading, note] starts a group
+var G={g:"Dungeon",e:"Elite",v:"Group event",t:"Timed dungeon"};
+var CH=[
+{id:"c-horn",k:"horn",t:"Horn of Ve'han",w:"Mount Hyjal and Moonglade. Solo apart from one elite.",n:"Starts with Velician in southern Mount Hyjal. After The Pact, Ketharas sends you on three errands. The staff comes once all three are done.",q:[
+ ["#","Getting started"],
+ [96321,"The Dying God","Velician, southern Mount Hyjal (36.7, 78.2), hands you a Faintly Glowing Staff. Show it to the Curious Crow (48.3, 85.7)."],
+ [96131,"An Oldstone But An Old Friend","Take the Faintly Glowing Branch from the Crow to Ketharas (73.3, 81.9)."],
+ [92612,"Aid from Moonglade","Ask Dendrite Starblaze in Nighthaven, Moonglade (56.2, 30.6), for help."],
+ [96209,"The Ancient, Orokai","Find Orokai in Moonglade (41.5, 43.6)."],
+ [95006,"Stolen Power","Talk to Orokai, then report to Dendrite Starblaze."],
+ [93773,"The Pact","Report back to Ketharas on Mount Hyjal."],
+ ["#","Three errands for Ketharas","Do them in any order."],
+ [96930,"The Capricious Corvid","Go back to the Curious Crow."],
+ [96931,"Heading Up the Mountain","Touch the Crow Effigy on the bridge over the Cradle of Tranquility. The Wild God Jereman appears (41.3, 45.3)."],
+ [96939,"The Balance of Life and Death","Jereman sends you to the Wild God Marrosis (27.1, 50.0)."],
+ [92317,"Stolen Life","Get a Drop of Stolen Life from the Scourge in the western ruins, around (23, 53). Take it to Ketharas."],
+ [96964,"A Clever Creature","From Jereman: speak to the Wild God Renalard (60.0, 49.4)."],
+ [92335,"Ashes of the Legion Ascent","Take a pinch of ash from Azgalor's Remains in the ruins of Dae'gun (49.4, 34.5). Take it to Ketharas."],
+ [92171,"Taking to New Heights","From Ketharas: find Skylord Omnuron at the Shrine of Aviana (54.3, 64.0)."],
+ [92500,"A Bit of the Sky","Take the Jewel of the Horizon from the Wormwing harpy nests (47.8, 59.5) to Ketharas."],
+ ["#","The summit"],
+ [90647,"The Staff of the Mountain","Ketharas gives you the staff. Take it to Tiala Whitemane at the Summit of Eternity (68.8, 50.6)."],
+ [92169,"Paying Back the Pact","Use the staff on 10 Blackthorne Pact members on the summit to strip their wards, then kill them."],
+ [92833,"Ve'han's Fall","Use the staff on Ve'han Talongrasp (74.6, 33.5) to strip his power, then kill him. Bring a friend.","e"],
+ [93848,"Work Well Done","Report to Ketharas and choose "+it("horn")+"."]]},
+{id:"c-ouro",k:"ouro",t:"Ouroboros Ring",w:"Azshara, Felwood and Blackmaw Hold. Needs Timbermaw Hold Neutral.",n:"Players report that Neutral with Timbermaw Hold is enough for the whole chain.",q:[
+ [86746,"The Legashi Threat","Ekkal at the Ruins of Eldarth, Azshara (42.0, 38.9): kill 5 Legashi Satyrs, 5 Legashi Rogues and 5 Legashi Hellcallers nearby."],
+ [86752,"Report to Rageroar","Speak with Gatekeeper Rageroar at Ursolan (42.3, 20.1)."],
+ [86791,"Missing Blackmaw Scouts","Find Korsa's scouting party outside the Legashi Stronghold (63.0, 21.4)."],
+ ["#","Three at once around the stronghold"],
+ [86792,"Thinning Their Forces","Kill 6 Legashi Hellraisers, 4 Legashi Soulstealers and 2 Legashi Blackguards."],
+ [86777,"Master Feardred","Kill Master Feardred (around 60.6, 24.0) and bring his amulet to Korsa."],
+ [86796,"Later, Satyr","Graal is held inside the stronghold (66.6, 14.6). Help him break out, then tell Korsa."],
+ ["#","Reinforcements"],
+ [86797,"Return to Rageroar","Back to Gatekeeper Rageroar at Ursolan."],
+ [86798,"Timbermaw Reinforcements","Ask Gorn One Eye in Timbermaw Hold (Felwood 65.2, 2.7) for help."],
+ [87346,"Chieftain Bloodmaw","Kill Chieftain Bloodmaw (Felwood 62.8, 7.7) and bring his mace to Gorn One Eye."],
+ [86814,"Blackmaw Counter-Offensive","Plant the Timbermaw War Banner at the Legashi Stronghold and kill Prince Halanox (66.8, 18.9). Report to Rageroar."],
+ [92065,"Blackmaw Reclamation","Kill Varrox Bleakhoof in Blackmaw Hold for his head. Return to Rageroar and choose "+it("ouro")+".","g"]]},
+{id:"c-rop",k:"rop",t:"Ring of Protection",w:"Eastern and Western Plaguelands. The last fight is easier with a group.",n:"Little Pamela and Sister Pamela are optional lead-ins that only point you to Pamela.",q:[
+ ["#","Pamela and Chromie"],
+ [5149,"Pamela's Doll","Pamela Redpath in Darrowshire, Eastern Plaguelands (31.1, 78.0). Find the doll's head, left side and right side in the nearby houses (32.6, 79.6, then 34.0, 79.8 and 33.9, 77.2). Ghosts appear as you loot. Combine the pieces and return."],
+ [5152,"Auntie Marlene","Speak with Marlene Redpath, south of Andorhal, Western Plaguelands (49.2, 78.6)."],
+ [5153,"A Strange Historian","Take Joseph's Wedding Ring from Joseph Redpath's Monument in the graveyard next door (49.7, 76.8). Bring it to Chromie in Andorhal (39.5, 66.8)."],
+ [5154,"The Annals of Darrowshire","Search the Musty Tomes in Andorhal (around 43.6, 70.0) until one is the Annals. Bring it to Chromie."],
+ [5210,"Brother Carlin","Take the Extended Annals to Carlin Redpath at Light's Hope Chapel, Eastern Plaguelands (71.7, 50.0)."],
+ ["#","Carlin's three quests","Heroes and Villains open Marauders."],
+ [5168,"Heroes of Darrowshire","Davil's Libram (Western Plaguelands 42.5, 19.0) and Redpath's Shield (Western Plaguelands 63.8, 57.2)."],
+ [5181,"Villains of Darrowshire","Skull of Horgus (Eastern Plaguelands 44.3, 41.2) and Shattered Sword of Marduk (Eastern Plaguelands 46.9, 55.4)."],
+ [5206,"Marauders of Darrowshire","Kill Scourge Champions in the Fungal Vale and Noxious Glade for Fetid Skulls. Use Carlin's Mystic Crystal on them until you have 5 Resonating Skulls."],
+ ["#","The battle"],
+ [5941,"Return to Chromie","Take the Bundle of Relics to Chromie in Andorhal."],
+ [5721,"The Battle of Darrowshire","Place the Relic Bundle in Darrowshire's town square. Keep Davil Lightfire alive until Horgus dies, and Captain Redpath alive until he turns. Kill Redpath the Corrupted, speak with Joseph Redpath's spirit, then see Pamela. Level 55+.","v"],
+ [5942,"Hidden Treasures","Pamela gives you Joseph's Key. Open Joseph's Chest behind her house (30.9, 77.8) and choose "+it("rop")+"."]]},
+{id:"c-t05",k:"armor",t:"Tier 0.5: Feralheart",w:"Ironforge, Tanaris and six dungeons.",n:"Deliana stands at The High Seat in Ironforge (43.6, 52.6). Always choose the Guardian's sets: they hold the tank pieces.",q:[
+ ["#","Stage 1: bracers"],
+ [84147,"An Earnest Proposition","Bring Deliana 15 Winterspring Blood Samples (frostsabers and bears in Winterspring, 80%), Wildheart Bracers and 20 gold. Choose "+it("wrist")+"."],
+ ["#","The ghost revealer","Do this before stage 2. Stages 3 and 4 need the device it gives you."],
+ [8922,"A Supernatural Device","Take the Sealed Blood Container to Mux Manascrambler in Gadgetzan, Tanaris (52.5, 27.2)."],
+ [8921,"The Ectoplasmic Distiller","Bring Mux 1 Delicate Arcanite Converter, 4 Greater Eternal Essence, 10 Stonescale Oil, 25 Volcanic Ash (Burning Steppes) and 40 gold."],
+ [8924,"Hunting for Ectoplasm","Use the distiller near ghosts to collect 12 each: Silithus (Tortured Druids and Sentinels, around 61, 58), Winterspring (Suffering and Anguished Highborne, around 51, 46) and Eastern Plaguelands (Torn Screamers, Hate Shriekers, Death Singers)."],
+ [8925,"A Portable Power Source","Kill Magma Lord Bokk in Burning Steppes (35.4, 57.8) for his Magma Core."],
+ [8928,"A Shifty Merchant","Buy a Fel Elemental Rod from Vi'el, an imp in a cave at the mouth of Darkwhisper Gorge, Winterspring (58.9, 78.4)."],
+ [8977,"Return to Deliana","Bring Deliana the Extra-Dimensional Ghost Revealer. Keep it."],
+ ["#","Stage 2: belt and gloves"],
+ [84163,"Just Compensation","Bring a Wildheart Belt (Scholomance, The Ravenian 3.5%) and Wildheart Gloves (The Unforgiven, Stratholme, 12%). Choose the Guardian's Gloves and Belt Set."],
+ ["#","Stage 3: boots, legs and shoulders"],
+ [8929,"In Search of Anthion","Use the ghost revealer at Stratholme's gates and speak with Anthion Harmon (Eastern Plaguelands 26.1, 11.3)."],
+ [8945,"Dead Man's Plea","Kill Baron Rivendare in Stratholme within 45 minutes to save Ysida Harmon.","t"],
+ [8946,"Proof of Life","Bring Ysida's Locket to Anthion."],
+ [8947,"Anthion's Strange Request","Bring Anthion 3 Dark Iron Bars, 20 Enchanted Leather, 3 Mooncloth and 4 Cured Rugged Hides."],
+ [8948,"Anthion's Old Friend","Take the Incomplete Banner of Provocation to Falrin Treeshaper in Dire Maul's library."],
+ [8949,"Falrin's Vendetta","Bring 25 Ogre Warbeads from ogres in Dire Maul or Blackrock Spire. Choose "+it("beads")+"."],
+ [8950,"The Instigator's Enchantment","Bring 1 Jeering Spectre's Essence (Dire Maul West ghosts), 4 Dark Runes (Scholomance) and 8 Large Brilliant Shards."],
+ [9015,"The Challenge","In Blackrock Depths, place the Banner of Provocation in the Ring of Law as Grimstone sentences you. Kill Theldren and his gladiators, then bring the Top Piece of Lord Valthalak's Amulet to Anthion.","g"],
+ [84179,"Anthion's Parting Words","Take Wildheart Boots (Mother Smolderweb, LBRS), Wildheart Kilt (Baron Rivendare) and Wildheart Spaulders (Gizrul, LBRS) to Deliana. Choose the Guardian's Boots, Legs and Shoulders Set."],
+ ["#","Stage 4: helm and chest","The two summoned bosses are your choice: Mor Grayhoof (UBRS), Isalien (Dire Maul East), Jarien and Sothos (Stratholme) or Kormok (Scholomance). Bodley asks for a different item for each."],
+ [8960,"Bodley's Unfortunate Fate","Use the ghost revealer in Blackrock Mountain, near the Blackrock Spire entrance, to find Bodley."],
+ [8961,"Three Kings of Flame","Bring Bodley the Incendicite of Incendius (Lord Incendius, BRD), Ember of Emberseer (Pyroguard Emberseer, UBRS), Cinder of Cynders (The Duke of Cynders, Silithus 37.6, 44.8) and a Hallowed Brazier (Argent Dawn quartermasters).","g"],
+ [8962,"Components of Importance","Pick the first boss and bring its item: Druidical Remains (Hive'Regal silithids, Silithus), Starbreeze Village Relic (Frostmaul giants, Winterspring), Brilliant Sword of Zealotry (Scarlet Praetorians, Eastern Plaguelands) or Soul Ashes of the Banished (ghosts in southwest Hillsbrad)."],
+ [8966,"The Left Piece of Lord Valthalak's Amulet","Use the Brazier of Beckoning in that boss's dungeon, kill it, and bring the piece to Bodley.","g"],
+ [8970,"I See Alcaz Island In Your Future...","Collect 20 Bloodkelp from the Strashaz naga on Alcaz Island, Dustwallow Marsh (around 77, 19)."],
+ [8985,"More Components of Importance","Pick a second boss and bring its item."],
+ [8989,"The Right Piece of Lord Valthalak's Amulet","Summon and kill the second boss. The amulet becomes whole.","g"],
+ [8994,"Final Preparations","Bring 40 Blackrock Bracers (Firebrand mobs in Blackrock Spire) and a Flask of Supreme Power."],
+ [8995,"Mea Culpa, Lord Valthalak","Summon Lord Valthalak in UBRS, kill him, use the amulet on his corpse, and give it to his spirit.","g"],
+ [8996,"Return to Bodley","Give Bodley the Brazier of Beckoning."],
+ [8997,"Back to the Beginning","Speak with Deliana in Ironforge."],
+ [84195,"Saving the Best for Last","Bring the Wildheart Cowl (Darkmaster Gandling, Scholomance) and Wildheart Vest (General Drakkisath, UBRS). Choose the Guardian's Helm and Chestpiece Set."]]},
+{id:"c-drak",k:"mark",t:"Mark of Tyranny or Blackhand's Breadth",w:"Lower and Upper Blackrock Spire.",q:[
+ [5089,"General Drakkisath's Command","Overlord Wyrmthalak, the last boss of LBRS, always drops the Command. Take it to Marshal Maxwell at Morgan's Vigil, Burning Steppes (84.7, 69.0).","g"],
+ [5102,"General Drakkisath's Demise","Kill General Drakkisath in UBRS. Choose "+it("mark")+" or "+it("breadth")+".","g"]]},
+{id:"c-medal",k:"medal",t:"Cleansed Vilebranch Medallion",w:"The Hinterlands, Blasted Lands and Zul'Farrak. Low level, so all of it is solo at 60.",q:[
+ [2988,"Witherbark Cages","Gryphon Master Talonaxe, Aerie Peak (9.8, 44.5). Check the cages at the two Witherbark villages (23.3, 58.8 and 32.0, 57.3)."],
+ [2989,"The Altar of Zul","Check the top of the Altar of Zul (49.0, 68.7)."],
+ [2990,"Thadius Grimshade","Take Sharpbeak's Feather to Thadius Grimshade at Nethergarde Keep, Blasted Lands (66.9, 19.5)."],
+ [2991,"Nekrum's Medallion","Kill Nekrum Gutchewer in Zul'Farrak for his medallion.","g"],
+ [2992,"The Divination","Wait while Grimshade performs the ritual."],
+ [2993,"Return to the Hinterlands","Speak with Talonaxe."],
+ [2994,"Saving Sharpbeak","Climb Jintha'Alor, kill Vile Priestess Hexx (59.5, 78.3) for her key, and open Sharpbeak's Cage. Choose "+it("medal")+"."]]},
+{id:"c-insig",k:"insig",t:"Glimmering Mithril Insignia",w:"Blacksmiths only. Stormwind, Stranglethorn and Tanaris.",q:[
+ [2758,"The Origins of Smithing","Hank the Hammer, Stormwind (62.9, 36.8): bring 6 Golden Scale Bracers."],
+ [2759,"In Search of Galvan","Speak with McGavan in Booty Bay (28.9, 75.4)."],
+ [2760,"The Mithril Order","Speak with Galvan the Ancient, Stranglethorn Vale (50.6, 20.5)."],
+ [2761,"Smelt On, Smelt Off","Bring 40 Mithril Bars and 40 Iron Bars."],
+ [2764,"Galvan's Finest Pupil","Speak with Trenton Lighthammer in Gadgetzan (Tanaris 51.4, 28.8)."],
+ ["#","All three of Trenton's orders"],
+ [2771,"A Good Head On Your Shoulders","2 Mithril Coifs and 1 Ornate Mithril Shoulder."],
+ [2772,"The World At Your Feet","2 Heavy Mithril Boots and 1 Ornate Mithril Pants."],
+ [2773,"The Mithril Kid","2 Heavy Mithril Breastplates and 1 Ornate Mithril Gloves."],
+ [3321,"Did You Lose This?","Wait for Trenton to finish. You get "+it("insig")+"."]]}];
+$("chainList").innerHTML=CH.map(function(c){var n=c.q.filter(function(x){return x[0]!=="#"}).length;
+  return '<details class="card chain" id="'+c.id+'"><summary><span class="'+qc(c.k).trim()+'">'+ic(c.k)+'</span><span><b>'+c.t+(bis(c.k)?PILL:"")+'</b><small>'+n+' quests. '+c.w+'</small></span><span class="cnt num" data-cnt>0 / '+n+'</span></summary>'+(c.n?'<p class="cnote">'+c.n+'</p>':"")+'<ol class="qs">'+c.q.map(function(x){
+    if(x[0]==="#")return '<li class="gh"><span class="lab">'+x[1]+'</span>'+(x[2]?'<p>'+x[2]+'</p>':"")+'</li>';
+    var k="q"+x[0];return '<li class="q" data-row="'+k+'">'+box(k,x[1]+" handed in")+'<span class="badge" aria-hidden="true"></span><div class="tx">'+q(x[0],x[1])+(x[3]?'<span class="tag g">'+G[x[3]]+'</span>':"")+'<br>'+x[2]+'</div></li>'}).join("")+'</ol></details>'}).join("");
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href^='#c-']");if(a){var d=document.getElementById(a.hash.slice(1));if(d)d.open=true}});
+if(/^#c-/.test(location.hash)){var d0=document.getElementById(location.hash.slice(1));if(d0)d0.open=true}
 
 // dungeons
 function scene(k){return '<img src="img/'+k+'.jpg" width="720" height="284" alt="" loading="lazy">'+(k==="blackmaw"?pin(42,22,"Rageroar")+pin(42,55,"Ekkal")+"<em>Azshara map</em>":k==="terrace"?"<em>Un'Goro Crater map</em>":"")}
@@ -411,7 +559,7 @@ steps("longSteps",[
 ["l-faire","Amulet of the Darkmoon",it("dark")+" costs 1,200 tickets. December's Faire is in Mulgore, so turn in at <b>Elwynn, January 4–10</b>. Do 60 tier-5 turn-ins at 20 tickets each: 480 Rugged Armor Kits, 480 Dense Grinding Stones, 360 Thorium Widgets, or 600 Scorpid Blood / Bat Eyes. Turn-ins end at 5999/6000 Friendly, so skip lower tiers. "+link("guide/darkmoon-faire-event-overview-guide","Faire guide")],
 ["l-tunic","Timbermaw Tunic","Buy "+it("tunic")+" or have it crafted: 6 Enchanted Leather, 20 Powerful Mojo, 20 Living Essence, 10 Pristine Scale, 4 Cured Rugged Hide, 10 Rune Thread, 20 Fel Leather. The pattern reportedly drops in Blackmaw Hold."],
 ["l-lw","Leatherworkers only",it("wbelt")+" and "+it("wboots")+" patterns cost 90 Merchant's Favor each. Sources conflict on "+it("wgaunt")+"."],
-["l-bs","Blacksmiths only",it("insig")+" from "+q(3321,"Did You Lose This?")+", Blacksmithing 225."],
+["l-bs","Blacksmiths only",it("insig")+" from "+q(3321,"Did You Lose This?")+", Blacksmithing 225."+full("c-insig",9)],
 ["l-pvp","PvP reputation",it("julio")+" (72–80g) and "+it("force")+" (148–165g) need Stormpike Exalted. "+it("sent")+" (about 21g) need Silverwing Exalted. Don't chase these for raid opening."],
 ["l-mcp","Manual Crowd Pummeler",it("mcp")+" has 3 charges and adds about 3–5%. A mistimed swap loses the gain, so skip it at first."]
 ]);
@@ -436,6 +584,7 @@ function each(sel,f){document.querySelectorAll(sel).forEach(f)}
 function paint(){
   each("[data-key]",function(c){c.checked=!!st.done[c.dataset.key]});
   each("[data-row]",function(r){r.classList.toggle("done",!!st.done[r.dataset.row])});
+  each(".chain",function(c){var b=c.querySelectorAll("[data-key]"),n=0;b.forEach(function(x){if(st.done[x.dataset.key])n++});c.querySelector("[data-cnt]").textContent=n+" / "+b.length;c.classList.toggle("done",n===b.length)});
   var n=TARGET.filter(function(k){return st.done[k]}).length;
   each("[data-count]",function(e){e.textContent=n+" / 16"});each("[data-fill]",function(e){e.style.width=(n/16*100)+"%"});
   var nx=NX.filter(function(x){return !st.done[x[0]]}).slice(0,3);
